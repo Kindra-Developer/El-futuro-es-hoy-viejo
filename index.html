@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regalo para Palta</title>
+    <style>
+        :root {
+            --box-color: #76b852; /* Verde exacto de tu imagen */
+            --ribbon-color: #ff00ab; /* Magenta vibrante */
+            --size: 200px;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f7f7f7;
+            perspective: 1000px;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .gift-container {
+            width: var(--size);
+            height: var(--size);
+            position: relative;
+            transform-style: preserve-3d;
+            transform: rotateX(-15deg) rotateY(30deg);
+            transition: transform 1s ease-in-out;
+            cursor: pointer;
+        }
+
+        .gift-container.open {
+            transform: rotateX(-10deg) rotateY(-20deg) translateY(100px);
+        }
+
+        /* --- CARAS DE LA CAJA --- */
+        .face {
+            position: absolute;
+            width: var(--size);
+            height: var(--size);
+            background: var(--box-color);
+            border: 1px solid rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+
+        /* Listones en las caras */
+        .face::after {
+            content: '';
+            position: absolute;
+            background: var(--ribbon-color);
+            width: 40px;
+            height: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .front  { transform: rotateY(0deg) translateZ(100px); }
+        .back   { transform: rotateY(180deg) translateZ(100px); }
+        .left   { transform: rotateY(-90deg) translateZ(100px); }
+        .right  { transform: rotateY(90deg) translateZ(100px); }
+        .bottom { transform: rotateX(-90deg) translateZ(100px); background: #5a8d3f; }
+        .bottom::after { display: none; }
+
+        /* --- TAPA (MEJORADA) --- */
+        .lid-group {
+            position: absolute;
+            width: 210px;
+            height: 210px;
+            top: -5px;
+            left: -5px;
+            transform-style: preserve-3d;
+            transform: translateY(-105px) rotateX(90deg); /* Colocada justo encima */
+            transform-origin: bottom center;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10;
+        }
+
+        .gift-container.open .lid-group {
+            transform: translateY(-105px) rotateX(190deg) translateZ(50px);
+        }
+
+        /* Parte superior de la tapa */
+        .lid-top {
+            position: absolute;
+            width: 210px;
+            height: 210px;
+            background: var(--box-color);
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        /* Listones cruzados en la tapa */
+        .lid-top::before, .lid-top::after {
+            content: '';
+            position: absolute;
+            background: var(--ribbon-color);
+        }
+        .lid-top::before { width: 42px; height: 100%; left: 84px; }
+        .lid-top::after  { width: 100%; height: 42px; top: 84px; }
+
+        /* Los bordes que cuelgan de la tapa para que se vea "cerrado" */
+        .lid-side {
+            position: absolute;
+            background: var(--box-color);
+            height: 30px;
+            width: 210px;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .l-front  { transform: rotateX(-90deg) translateZ(105px); top: 210px;}
+        .l-back   { transform: rotateX(90deg) translateZ(105px); top: -30px;}
+        .l-left   { transform: rotateY(-90deg) translateZ(105px) rotateZ(90deg); left: -120px; top: 90px;}
+        .l-right  { transform: rotateY(90deg) translateZ(105px) rotateZ(-90deg); left: 120px; top: 90px;}
+
+        /* --- LA CARTA --- */
+        .card {
+            position: absolute;
+            width: 160px;
+            height: 180px;
+            background: white;
+            left: 20px;
+            top: 10px;
+            padding: 20px;
+            text-align: center;
+            box-sizing: border-box;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+            border: 4px solid #f1c40f;
+            transform: translateZ(0) scale(0.8);
+            opacity: 0;
+            transition: all 0.7s 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .gift-container.open .card {
+            transform: translateZ(0) translateY(-250px) rotateY(360deg) scale(1.2);
+            opacity: 1;
+        }
+
+        /* --- CONFETTI --- */
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti"></canvas>
+
+    <div class="gift-container" id="gift">
+        <div class="face front"></div>
+        <div class="face back"></div>
+        <div class="face left"></div>
+        <div class="face right"></div>
+        <div class="face bottom"></div>
+
+        <div class="lid-group">
+            <div class="lid-top"></div>
+            <div class="lid-side l-front"></div>
+            <div class="lid-side l-back"></div>
+            <div class="lid-side l-left"></div>
+            <div class="lid-side l-right"></div>
+        </div>
+
+        <div class="card">
+            <h2 style="margin:0; font-size: 1.2rem;">🥑 ¡Feliz Cumpleaños Palta!</h2>
+            <p style="color:#555; font-size: 0.9rem;">Espero que este regalo virtual te guste mucho.</p>
+            <p style="font-size: 2rem;">🎉</p>
+        </div>
+    </div>
+
+    <script>
+        const gift = document.getElementById('gift');
+        const canvas = document.getElementById('confetti');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        function createConfetti() {
+            const colors = ['#ff00ab', '#f1c40f', '#2ecc71', '#3498db', '#e74c3c'];
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vx: (Math.random() - 0.5) * 15,
+                    vy: (Math.random() - 1) * 15,
+                    g: 0.3,
+                    r: Math.random() * 360
+                });
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.vy += p.g;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.r += 10;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.r * Math.PI / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+                ctx.restore();
+                if (p.y > canvas.height) particles.splice(i, 1);
+            });
+            requestAnimationFrame(animate);
+        }
+
+        gift.addEventListener('click', () => {
+            gift.classList.toggle('open');
+            if (gift.classList.contains('open')) {
+                setTimeout(createConfetti, 400);
+            }
+        });
+
+        animate();
+        window.onresize = () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        };
+    </script>
+</body>
+</html>
